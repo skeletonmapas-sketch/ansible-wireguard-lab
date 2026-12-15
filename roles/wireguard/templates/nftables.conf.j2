@@ -1,0 +1,39 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority 0;
+        policy drop;
+
+        iifname "lo" accept
+        ct state established,related accept
+        ip protocol icmp accept
+        ip6 nexthdr icmpv6 accept
+
+        iifname != "{{ wireguard_interface }}" tcp dport 22 accept
+        iifname != "{{ wireguard_interface }}" udp dport {{ wireguard_port }} accept
+
+{% for rule in wireguard_access if rule.destination == inventory_hostname %}
+        iifname "{{ wireguard_interface }}" ip saddr {{ wireguard_vpn_ips[rule.source] }} tcp dport {{ rule.tcp_port }} counter accept
+{% endfor %}
+    }
+
+    chain forward {
+        type filter hook forward priority 0;
+        policy drop;
+
+{% if inventory_hostname == (groups['gateway'] | first) %}
+{% for rule in wireguard_access %}
+        iifname "{{ wireguard_interface }}" oifname "{{ wireguard_interface }}" ip saddr {{ wireguard_vpn_ips[rule.source] }} ip daddr {{ wireguard_vpn_ips[rule.destination] }} tcp dport {{ rule.tcp_port }} ct state { new, established } counter accept
+        iifname "{{ wireguard_interface }}" oifname "{{ wireguard_interface }}" ip saddr {{ wireguard_vpn_ips[rule.destination] }} ip daddr {{ wireguard_vpn_ips[rule.source] }} tcp sport {{ rule.tcp_port }} ct state established counter accept
+{% endfor %}
+{% endif %}
+    }
+
+    chain output {
+        type filter hook output priority 0;
+        policy accept;
+    }
+}

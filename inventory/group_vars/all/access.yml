@@ -1,0 +1,4 @@
+wireguard_access:
+  - source: wg-node1
+    destination: wg-node2
+    tcp_port: "{{ wireguard_allowed_tcp_port }}"

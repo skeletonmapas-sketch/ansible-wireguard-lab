@@ -1,0 +1,20 @@
+{% set hub = groups['gateway'] | first %}
+[Interface]
+Address = {{ wireguard_vpn_ips[inventory_hostname] }}/24
+PrivateKey = {{ wireguard_private_keys[inventory_hostname] }}
+ListenPort = {{ wireguard_port }}
+
+{% for peer in (wireguard_peers + wireguard_extra_peers) %}
+{% if (inventory_hostname == hub and peer.name != hub) or (inventory_hostname != hub and peer.name == hub) %}
+[Peer]
+PublicKey = {{ peer.public_key }}
+{% if inventory_hostname == hub %}
+AllowedIPs = {{ peer.vpn_ip }}/32
+{% else %}
+AllowedIPs = {{ wireguard_network }}
+Endpoint = {{ wireguard_endpoint_ips[hub] }}:{{ wireguard_port }}
+PersistentKeepalive = 25
+{% endif %}
+
+{% endif %}
+{% endfor %}

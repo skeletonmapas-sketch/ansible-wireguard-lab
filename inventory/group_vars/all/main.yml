@@ -1,0 +1,33 @@
+---
+ansible_user_shell: /bin/bash
+
+wireguard_interface: wg0
+wireguard_port: 51820
+wireguard_network: 10.50.0.0/24
+wireguard_allowed_tcp_port: 8080
+
+wireguard_vpn_ips:
+  wg-gateway: 10.50.0.1
+  wg-node1: 10.50.0.2
+  wg-node2: 10.50.0.3
+
+wireguard_endpoint_ips:
+  wg-gateway: 192.168.56.102
+  wg-node1: 192.168.56.103
+  wg-node2: 192.168.56.104
+
+wireguard_private_keys:
+  wg-gateway: "{{ vault_wireguard_gateway_private_key }}"
+  wg-node1: "{{ vault_wireguard_node1_private_key }}"
+  wg-node2: "{{ vault_wireguard_node2_private_key }}"
+
+wireguard_peers:
+  - name: wg-gateway
+    vpn_ip: 10.50.0.1
+    public_key: "{{ vault_wireguard_gateway_public_key }}"
+  - name: wg-node1
+    vpn_ip: 10.50.0.2
+    public_key: "{{ vault_wireguard_node1_public_key }}"
+  - name: wg-node2
+    vpn_ip: 10.50.0.3
+    public_key: "{{ vault_wireguard_node2_public_key }}"

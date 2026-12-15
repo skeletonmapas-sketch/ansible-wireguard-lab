@@ -1,0 +1,5 @@
+wireguard_role: node
+wireguard_vpn_ip: 10.50.0.2
+wireguard_endpoint_ip: 192.168.56.103
+wireguard_forwarding: false
+wireguard_private_key: "{{ vault_wireguard_node1_private_key }}"

@@ -1,0 +1,48 @@
+---
+dependency:
+  name: galaxy
+
+driver:
+  options:
+    managed: false
+  name: default
+
+platforms:
+  - name: wg-gateway
+    groups:
+      - wireguard
+      - gateway
+    ansible_host: 192.168.56.102
+    ansible_user: gateway
+
+  - name: wg-node1
+    groups:
+      - wireguard
+      - vpn_nodes
+    ansible_host: 192.168.56.103
+    ansible_user: node1
+
+  - name: wg-node2
+    groups:
+      - wireguard
+      - vpn_nodes
+    ansible_host: 192.168.56.104
+    ansible_user: node2
+
+provisioner:
+  name: ansible
+  inventory:
+    links:
+      hosts: ../../inventory/hosts.yml
+      group_vars: ../../inventory/group_vars
+      host_vars: ../../inventory/host_vars
+  config_options:
+    defaults:
+      roles_path: ../../roles
+      collections_paths: ../../collections
+  playbooks:
+    converge: converge.yml
+    verify: verify.yml
+
+verifier:
+  name: ansible

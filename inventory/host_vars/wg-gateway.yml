@@ -1,0 +1,5 @@
+wireguard_role: gateway
+wireguard_vpn_ip: 10.50.0.1
+wireguard_endpoint_ip: 192.168.56.102
+wireguard_forwarding: true
+wireguard_private_key: "{{ vault_wireguard_gateway_private_key }}"

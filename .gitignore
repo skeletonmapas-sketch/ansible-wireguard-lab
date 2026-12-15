@@ -1,0 +1,9 @@
+*.retry
+.cache/
+.molecule/
+__pycache__/
+*.pyc
+collections/
+.vault-password
+
+/inventory/group_vars/all/vault.yml

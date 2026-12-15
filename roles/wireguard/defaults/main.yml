@@ -1,0 +1,8 @@
+---
+wireguard_interface: wg0
+wireguard_port: 51820
+wireguard_network: 10.50.0.0/24
+wireguard_allowed_tcp_port: 8080
+wireguard_forwarding: false
+
+wireguard_extra_peers: []
